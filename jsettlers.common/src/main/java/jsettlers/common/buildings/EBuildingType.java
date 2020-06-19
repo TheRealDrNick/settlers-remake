@@ -15,9 +15,11 @@
 package jsettlers.common.buildings;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
@@ -29,7 +31,10 @@ import jsettlers.common.images.ImageLink;
 import jsettlers.common.landscape.ELandscapeType;
 import jsettlers.common.movable.EDirection;
 import jsettlers.common.movable.EMovableType;
+import jsettlers.common.player.ECivilisation;
 import jsettlers.common.position.RelativePoint;
+
+import static jsettlers.common.player.ECivilisation.REPLACE_ME;
 
 /**
  * This interface defines the main building type.
@@ -102,49 +107,7 @@ public enum EBuildingType {
 	 */
 	public final int ordinal;
 
-	private final IBuildingJob startJob;
-
-	private final EMovableType workerType;
-
-	private final RelativePoint doorTile;
-
-	private final RelativePoint[] blockedTiles;
-
-	private final short workRadius;
-
-	private final boolean mine;
-
-	private final ConstructionStack[] constructionStacks;
-	private final RelativeStack[] requestStacks;
-	private final RelativeStack[] offerStacks;
-
-	private final RelativePoint workCenter;
-
-	private final RelativePoint flag;
-
-	private final RelativeBricklayer[] bricklayers;
-
-	private final byte numberOfConstructionMaterials;
-
-	private final ImageLink guiImage;
-
-	private final ImageLink[] images;
-
-	private final ImageLink[] buildImages;
-
-	private final RelativePoint[] protectedTiles;
-
-	private final RelativePoint[] buildMarks;
-
-	private final RelativePoint[] buildingAreaBorder;
-
-	private final EnumSet<ELandscapeType> groundTypes;
-
-	private final short viewDistance;
-
-	private final OccupierPlace[] occupierPlaces;
-
-	private final BuildingAreaBitSet buildingAreaBitSet;
+	private final Map<ECivilisation, BuildingVariant> buildingVariants = new EnumMap<>(ECivilisation.class);
 
 	/**
 	 * Constructs an enum object.
@@ -152,77 +115,23 @@ public enum EBuildingType {
 	EBuildingType() {
 		this.ordinal = ordinal();
 
-		BuildingFile file = new BuildingFile(this.toString());
-		startJob = file.getStartJob();
-		workerType = file.getWorkerType();
-		doorTile = file.getDoor();
-		blockedTiles = file.getBlockedTiles();
-		protectedTiles = file.getProtectedTiles();
-
-		constructionStacks = file.getConstructionRequiredStacks();
-		requestStacks = file.getRequestStacks();
-		offerStacks = file.getOfferStacks();
-
-		workRadius = file.getWorkradius();
-		workCenter = file.getWorkcenter();
-		mine = file.isMine();
-		flag = file.getFlag();
-		bricklayers = file.getBricklayers();
-		occupierPlaces = file.getOccupyerPlaces();
-		guiImage = file.getGuiImage();
-
-		images = file.getImages();
-		buildImages = file.getBuildImages();
-
-		buildMarks = file.getBuildmarks();
-		groundTypes = EnumSet.copyOf(file.getGroundtypes());
-		viewDistance = file.getViewdistance();
-
-		this.numberOfConstructionMaterials = calculateNumberOfConstructionMaterials();
-
-		this.buildingAreaBitSet = new BuildingAreaBitSet(getBuildingArea());
-
-		if (mine) {
-			this.buildingAreaBitSet.setCenter((short) 1, (short) 1);
+		for(ECivilisation civilisation : ECivilisation.VALUES) {
+			try {
+				buildingVariants.put(civilisation, new BuildingVariant(this, civilisation));
+			} catch(Throwable t) {}
 		}
-
-		List<RelativePoint> buildingAreaBorder = new ArrayList<>();
-		for(RelativePoint pt : protectedTiles) {
-			for(EDirection dir : EDirection.VALUES) {
-				int x = pt.getDx() + dir.gridDeltaX;
-				int y = pt.getDy() + dir.gridDeltaY;
-
-				boolean collision = false;
-				for(RelativePoint potentialCollision : protectedTiles) {
-					if(potentialCollision.getDy() == y && potentialCollision.getDx() == x) {
-						collision = true;
-						break;
-					}
-				}
-
-				if(!collision) {
-					buildingAreaBorder.add(new RelativePoint(x, y));
-				}
-			}
-		}
-
-		this.buildingAreaBorder = buildingAreaBorder.toArray(new RelativePoint[0]);
 	}
 
-	private byte calculateNumberOfConstructionMaterials() {
-		byte sum = 0;
-		for (ConstructionStack stack : getConstructionStacks()) {
-			sum += stack.requiredForBuild();
-		}
-		return sum;
+	public BuildingVariant getVariant(ECivilisation civilisation) {
+		return buildingVariants.get(civilisation);
 	}
 
 	public RelativePoint[] getBuildingArea() {
-		return protectedTiles;
+		return buildingVariants.get(REPLACE_ME).getBuildingArea();
 	}
 
 	public RelativePoint[] getBuildingAreaBorder() {
-		return buildingAreaBorder;
+		return buildingVariants.get(REPLACE_ME).getBuildingAreaBorder();
 	}
 
 	/**
@@ -231,7 +140,7 @@ public enum EBuildingType {
 	 * @return That {@link IBuildingJob}
 	 */
 	public final IBuildingJob getStartJob() {
-		return startJob;
+		return buildingVariants.get(REPLACE_ME).getStartJob();
 	}
 
 	/**
@@ -240,7 +149,7 @@ public enum EBuildingType {
 	 * @return The worker or <code>null</code> if no worker is required.
 	 */
 	public final EMovableType getWorkerType() {
-		return workerType;
+		return buildingVariants.get(REPLACE_ME).getWorkerType();
 	}
 
 	/**
@@ -249,7 +158,7 @@ public enum EBuildingType {
 	 * @return The door.
 	 */
 	public final RelativePoint getDoorTile() {
-		return doorTile;
+		return buildingVariants.get(REPLACE_ME).getDoorTile();
 	}
 
 	/**
@@ -258,7 +167,7 @@ public enum EBuildingType {
 	 * @return The list of blocked positions.
 	 */
 	public final RelativePoint[] getBlockedTiles() {
-		return blockedTiles;
+		return buildingVariants.get(REPLACE_ME).getBlockedTiles();
 	}
 
 	/**
@@ -267,7 +176,7 @@ public enum EBuildingType {
 	 * @return The tiles as array.
 	 */
 	public final RelativePoint[] getProtectedTiles() {
-		return protectedTiles;
+		return buildingVariants.get(REPLACE_ME).getProtectedTiles();
 	}
 
 	/**
@@ -276,7 +185,7 @@ public enum EBuildingType {
 	 * @return The images
 	 */
 	public final ImageLink[] getImages() {
-		return images;
+		return buildingVariants.get(REPLACE_ME).getImages();
 	}
 
 	/**
@@ -285,7 +194,7 @@ public enum EBuildingType {
 	 * @return The images
 	 */
 	public final ImageLink[] getBuildImages() {
-		return buildImages;
+		return buildingVariants.get(REPLACE_ME).getBuildImages();
 	}
 
 	/**
@@ -294,7 +203,7 @@ public enum EBuildingType {
 	 * @return The image. It may be <code>null</code>
 	 */
 	public final ImageLink getGuiImage() {
-		return guiImage;
+		return buildingVariants.get(REPLACE_ME).getGuiImage();
 	}
 
 	/**
@@ -303,7 +212,7 @@ public enum EBuildingType {
 	 * @return The radius.
 	 */
 	public final short getWorkRadius() {
-		return workRadius;
+		return buildingVariants.get(REPLACE_ME).getWorkRadius();
 	}
 
 	/**
@@ -312,7 +221,7 @@ public enum EBuildingType {
 	 * @return The default work center position.
 	 */
 	public final RelativePoint getDefaultWorkcenter() {
-		return workCenter;
+		return buildingVariants.get(REPLACE_ME).getDefaultWorkcenter();
 	}
 
 	/**
@@ -321,7 +230,7 @@ public enum EBuildingType {
 	 * @return The flag position.
 	 */
 	public final RelativePoint getFlag() {
-		return flag;
+		return buildingVariants.get(REPLACE_ME).getFlag();
 	}
 
 	/**
@@ -331,7 +240,7 @@ public enum EBuildingType {
 	 * @see RelativeBricklayer
 	 */
 	public final RelativeBricklayer[] getBricklayers() {
-		return bricklayers;
+		return buildingVariants.get(REPLACE_ME).getBricklayers();
 	}
 
 	/**
@@ -340,7 +249,7 @@ public enum EBuildingType {
 	 * @return The positions of the marks.
 	 */
 	public final RelativePoint[] getBuildMarks() {
-		return buildMarks;
+		return buildingVariants.get(REPLACE_ME).getBuildMarks();
 	}
 
 	/**
@@ -349,7 +258,7 @@ public enum EBuildingType {
 	 * @return The ground types.
 	 */
 	public final Set<ELandscapeType> getGroundTypes() {
-		return groundTypes;
+		return buildingVariants.get(REPLACE_ME).getGroundTypes();
 	}
 
 	/**
@@ -358,7 +267,7 @@ public enum EBuildingType {
 	 * @return The view distance.
 	 */
 	public final short getViewDistance() {
-		return viewDistance;
+		return buildingVariants.get(REPLACE_ME).getViewDistance();
 	}
 
 	/**
@@ -368,7 +277,7 @@ public enum EBuildingType {
 	 * @see OccupierPlace
 	 */
 	public final OccupierPlace[] getOccupierPlaces() {
-		return occupierPlaces;
+		return buildingVariants.get(REPLACE_ME).getOccupierPlaces();
 	}
 
 	/**
@@ -381,25 +290,7 @@ public enum EBuildingType {
 	 *             If the name was not found.
 	 */
 	public final IBuildingJob getJobByName(String jobname) {
-		HashSet<String> visited = new HashSet<>();
-
-		ConcurrentLinkedQueue<IBuildingJob> queue = new ConcurrentLinkedQueue<>();
-		queue.add(startJob);
-
-		while (!queue.isEmpty()) {
-			IBuildingJob job = queue.poll();
-			if (visited.contains(job.getName())) {
-				continue;
-			}
-			if (job.getName().equals(jobname)) {
-				return job;
-			}
-			visited.add(job.getName());
-
-			queue.add(job.getNextFailJob());
-			queue.add(job.getNextSucessJob());
-		}
-		throw new IllegalArgumentException("This building has no job with name " + jobname);
+		return buildingVariants.get(REPLACE_ME).getJobByName(jobname);
 	}
 
 	/**
@@ -408,7 +299,7 @@ public enum EBuildingType {
 	 * @return The building area.
 	 */
 	public final BuildingAreaBitSet getBuildingAreaBitSet() {
-		return buildingAreaBitSet;
+		return buildingVariants.get(REPLACE_ME).getBuildingAreaBitSet();
 	}
 
 	/**
@@ -417,7 +308,7 @@ public enum EBuildingType {
 	 * @return The array of material stacks.
 	 */
 	public ConstructionStack[] getConstructionStacks() {
-		return constructionStacks;
+		return buildingVariants.get(REPLACE_ME).getConstructionStacks();
 	}
 
 	/**
@@ -426,7 +317,7 @@ public enum EBuildingType {
 	 * @return The number of materials required to construct the building.
 	 */
 	public final byte getNumberOfConstructionMaterials() {
-		return numberOfConstructionMaterials;
+		return buildingVariants.get(REPLACE_ME).getNumberOfConstructionMaterials();
 	}
 
 	/**
@@ -435,7 +326,7 @@ public enum EBuildingType {
 	 * @return The request stacks.
 	 */
 	public RelativeStack[] getRequestStacks() {
-		return requestStacks;
+		return buildingVariants.get(REPLACE_ME).getRequestStacks();
 	}
 
 	/**
@@ -444,7 +335,7 @@ public enum EBuildingType {
 	 * @return The offer positions.
 	 */
 	public RelativeStack[] getOfferStacks() {
-		return offerStacks;
+		return buildingVariants.get(REPLACE_ME).getOfferStacks();
 	}
 
 	/**
@@ -453,11 +344,11 @@ public enum EBuildingType {
 	 * @return <code>true</code> iff this building is a mine.
 	 */
 	public boolean isMine() {
-		return mine;
+		return buildingVariants.get(REPLACE_ME).isMine();
 	}
 
 	public boolean needsFlattenedGround() {
-		return !mine;
+		return buildingVariants.get(REPLACE_ME).needsFlattenedGround();
 	}
 
 	/**
@@ -470,10 +361,6 @@ public enum EBuildingType {
 	}
 
 	public Set<ELandscapeType> getRequiredGroundTypeAt(int relativeX, int relativeY) {
-		if (relativeX == 0 && relativeY == 0 && mine) { // if it is a mine and we are in the center
-			return ELandscapeType.MOUNTAIN_TYPES;
-		} else {
-			return groundTypes;
-		}
+		return buildingVariants.get(REPLACE_ME).getRequiredGroundTypeAt(relativeX, relativeY);
 	}
 }
