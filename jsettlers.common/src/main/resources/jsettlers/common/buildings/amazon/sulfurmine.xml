@@ -7,7 +7,7 @@
 	<ground groundtype="GRASS"/>
 	<ground groundtype="EARTH"/>
 	<ground groundtype="FLATTENED"/>
-	
+
 	<blocked dx="2" dy="2" />
 	<blocked dx="2" dy="0" />
 	<blocked dx="1" dy="-1" />
