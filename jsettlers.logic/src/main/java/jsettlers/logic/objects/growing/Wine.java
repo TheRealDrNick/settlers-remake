@@ -21,7 +21,7 @@ import jsettlers.logic.map.grid.objects.IMapObjectsManagerGrid;
 import jsettlers.logic.map.grid.objects.MapObjectsManager;
 
 /**
- * This is a Corn on the map.
+ * This is a Wineplant on the map.
  * 
  * @author Andreas Eberle
  * 
@@ -34,7 +34,7 @@ public final class Wine extends GrowingObject {
 	public static final float REMOVE_DURATION = 2 * 60;
 
 	/**
-	 * Creates a new Corn.
+	 * Creates a new Wine.
 	 * 
 	 * @param grid
 	 */
