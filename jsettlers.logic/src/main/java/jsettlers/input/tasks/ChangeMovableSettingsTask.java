@@ -18,8 +18,8 @@ public class ChangeMovableSettingsTask extends SimpleGuiTask {
 	public ChangeMovableSettingsTask() {
 	}
 
-	public ChangeMovableSettingsTask(EGuiAction action, byte playerId, ShortPoint2D position, boolean relative, int amount, EMovableType movableType) {
-		super(action, playerId);
+	public ChangeMovableSettingsTask(byte playerId, ShortPoint2D position, boolean relative, int amount, EMovableType movableType) {
+		super(EGuiAction.CHANGE_MOVABLE_SETTINGS, playerId);
 		this.position = position;
 		this.movableType = movableType;
 		this.relative = relative;
