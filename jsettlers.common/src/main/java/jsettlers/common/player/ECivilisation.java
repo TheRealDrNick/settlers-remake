@@ -46,6 +46,8 @@ public enum ECivilisation {
 		switch (this) {
 			case EGYPTIAN:
 				return EBuildingType.BREWERY;
+			case ASIAN:
+				return EBuildingType.DISTILLERY;
 			default:
 				return EBuildingType.WINEGROWER;
 		}
