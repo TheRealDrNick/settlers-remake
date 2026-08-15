@@ -35,4 +35,9 @@ public interface ITaskExecutorGuiInterface {
 	 */
 	UIState getUIState();
 
+	/**
+	 * @return the description entered by the user for the pending single-player quicksave (may be empty, never null).
+	 */
+	String getSaveDescription();
+
 }
